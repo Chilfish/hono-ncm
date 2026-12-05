@@ -1,7 +1,7 @@
-import crypto from 'node:crypto'
-import { URLSearchParams } from 'node:url'
-
 import type { FetchOptions } from 'ofetch'
+import crypto from 'node:crypto'
+
+import { URLSearchParams } from 'node:url'
 
 import * as encrypt from './crypto'
 import { anonToken } from './token'
@@ -131,7 +131,9 @@ export const createRequest = (
     url = 'https://music.163.com/api/linux/forward'
   }
   else if (options.crypto === 'eapi') {
-    const cookie = typeof options.cookie === 'object' ? options.cookie : {}
+    const cookie = typeof options.cookie === 'object'
+      ? options.cookie
+      : {}
     const csrfToken = cookie.__csrf || ''
     const header = {
       osver: cookie.osver || '17,1,2', // 系统版本
@@ -145,8 +147,8 @@ export const createRequest = (
       os: cookie.os || 'ios',
       channel: cookie.channel,
       requestId: `${Date.now()}_${Math.floor(Math.random() * 1000)
-          .toString()
-          .padStart(4, '0')}`,
+        .toString()
+        .padStart(4, '0')}`,
     } as Record<string, string>
 
     if (cookie.MUSIC_U)

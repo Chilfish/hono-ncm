@@ -1,7 +1,7 @@
-import fs from 'node:fs'
-import path from 'node:path'
-import { tmpdir } from 'node:os'
 import type { EventHandlerRequest, H3Event } from 'h3'
+import fs from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
 
 export function anonToken(set?: string) {
   const tmpPath = tmpdir()

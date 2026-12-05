@@ -35,10 +35,10 @@ export default defineEventHandler(async (event) => {
   const trackIds = result.data.playlist.trackIds
   const idsData = {
     c: `[${trackIds
-          .slice(offset, offset + limit)
-          .map((item: any) => `{"id":${item.id}}`)
-          .join(',')
-        }]`,
+      .slice(offset, offset + limit)
+      .map((item: any) => `{"id":${item.id}}`)
+      .join(',')
+    }]`,
   }
 
   const res = await createRequest(`https://music.163.com/api/v3/song/detail`, {

@@ -63,7 +63,9 @@ function linuxapi(object: object) {
 }
 
 function eapi(url: string, object: object) {
-  const text = typeof object === 'object' ? JSON.stringify(object) : object
+  const text = typeof object === 'object'
+    ? JSON.stringify(object)
+    : object
   const message = `nobody${url}use${text}md5forencrypt`
   const digest = CryptoJS.MD5(message).toString()
   const data = `${url}-36cd479b6b5-${text}-36cd479b6b5-${digest}`
@@ -84,4 +86,4 @@ function decrypt(cipher: string) {
   return decryptedBytes
 }
 
-export { weapi, linuxapi, eapi, decrypt, aesEncrypt }
+export { aesEncrypt, decrypt, eapi, linuxapi, weapi }
