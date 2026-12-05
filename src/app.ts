@@ -40,6 +40,9 @@ app.doc('/openapi.json', {
     version: '0.0.0',
     description: '网易云音乐 API 的 Hono 实现，部署在 Cloudflare Workers。',
   },
+  servers: [
+    { url: 'https://ncmm.chilfish.top', description: '线上实例' },
+  ],
 })
 
 app.get('/doc', swaggerUI({ url: '/openapi.json' }))
