@@ -1,0 +1,32 @@
+name: Feature request
+description: 提出一个新增接口或改进
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 要解决的问题
+      description: 现在缺什么，或哪里不方便。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议的做法
+      description: 接口路径、参数、返回结构。能对应上游 `music.163.com` 的接口时写出来。
+      placeholder: |
+        GET /playlist/tags?id=<playlistId>
+        上游：https://music.163.com/api/...
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 考虑过的替代方案
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: 影响范围
+      options:
+        - label: 会新增或修改公开接口（需要更新 docs/reference/api.md）
+        - label: 会影响 Worker 平台兼容性（需要能在 workerd 里运行）

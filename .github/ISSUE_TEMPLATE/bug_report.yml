@@ -1,0 +1,44 @@
+name: Bug report
+description: 报告一个可复现的问题
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        安全问题不要用这个模板，见 [SECURITY.md](../blob/main/SECURITY.md)。
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 现象
+      description: 发生了什么，期望是什么。带上请求路径、参数与状态码。
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 复现步骤
+      description: 能稳定复现的最小步骤或 curl 命令。
+      placeholder: |
+        curl -i 'https://<host>/playlist/track/all?id=24381616&limit=2'
+    validations:
+      required: true
+  - type: textarea
+    id: response
+    attributes:
+      label: 实际响应
+      description: 响应体或错误信息。删掉 Cookie 与 token。
+      render: json
+  - type: input
+    id: version
+    attributes:
+      label: 版本或提交
+      description: 部署版本、提交哈希，或 `git rev-parse --short HEAD` 的输出。
+  - type: dropdown
+    id: runtime
+    attributes:
+      label: 运行环境
+      options:
+        - Cloudflare Workers
+        - 本地 wrangler dev
+        - Node
+        - 其他
