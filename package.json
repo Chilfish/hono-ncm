@@ -1,38 +1,64 @@
 {
-  "name": "nitro-ncm-api",
+  "name": "hono-ncm",
   "type": "module",
-  "version": "0.0.1",
-  "author": {
-    "name": "Chilfish",
-    "email": "chill4fish@gmail.com"
-  },
+  "version": "0.0.0",
+  "packageManager": "bun@1.4.4",
+  "description": "网易云音乐 API 的 Hono 实现，只实现用到的接口，部署到 Cloudflare Workers 或 Node。",
+  "author": "Chilfish",
   "license": "MIT",
+  "homepage": "https://github.com/Chilfish/hono-ncm#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Chilfish/hono-ncm.git"
+  },
+  "bugs": "https://github.com/Chilfish/hono-ncm/issues",
+  "keywords": [
+    "hono",
+    "cloudflare-workers",
+    "netease-cloud-music",
+    "api",
+    "typescript"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
-    "dev": "nitro dev",
-    "build": "nitro build",
-    "preview": "node .output/server/index.mjs",
-    "lint": "eslint .",
-    "postinstall": "simple-git-hooks"
+    "dev": "wrangler dev",
+    "dev:node": "bun --watch src/server.ts",
+    "start": "bun run src/server.ts",
+    "deploy": "wrangler deploy",
+    "build": "wrangler deploy --dry-run --outdir dist",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --fix",
+    "lint:check": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "check": "bun run typecheck && bun run lint:check && bun run test:coverage && bun run check:platform && bun run build && bun run check:docs",
+    "check:docs": "bun scripts/check-docs.ts",
+    "check:platform": "bun scripts/check-platform.ts",
+    "prepare": "lefthook install"
   },
   "dependencies": {
-    "crypto-js": "^4.2.0",
-    "nitropack": "^2.14.0",
-    "node-forge": "^1.4.4"
+    "@hono/node-server": "^2.1.11",
+    "@hono/swagger-ui": "0.6.3",
+    "@hono/zod-openapi": "1.6.4",
+    "@hono/zod-validator": "^0.9.1",
+    "@noble/ciphers": "^2.4.0",
+    "@noble/hashes": "^2.4.0",
+    "hono": "^4.13.23",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@antfu/eslint-config": "^10.0.0",
-    "@types/crypto-js": "^4.2.2",
-    "@types/node-forge": "^1.3.14",
-    "eslint": "^10.16.0",
-    "lint-staged": "^17.6.3",
-    "simple-git-hooks": "^2.14.0",
-    "tar": "^8.1.3",
-    "typescript": "6.0.3"
-  },
-  "simple-git-hooks": {
-    "pre-commit": "bun lint-staged"
-  },
-  "lint-staged": {
-    "*": "eslint --fix"
+    "@cloudflare/workers-types": "^5.20261203.1",
+    "@types/node": "^26.6.6",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.15.0",
+    "eslint-plugin-format": "^2.0.1",
+    "lefthook": "^2.3.1",
+    "typescript": "6.0.3",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.171.0"
   }
 }

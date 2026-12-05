@@ -9,8 +9,9 @@ lerna-debug.log*
 
 node_modules
 dist
-dist-ssr
+coverage
 *.local
+temp
 
 .idea
 .DS_Store
@@ -20,15 +21,16 @@ dist-ssr
 *.sln
 *.sw?
 
-components.d.ts
-src/mock/mock.ts
+# Wrangler
+.wrangler
 
-out/
-
-.env*
+# 本地 Worker 变量
+.env
+.env.*
 !.env.example
+.dev.vars
+.dev.vars.*
+
 *.pem
-.nitro
-.output
-.dist
-.vercel
+
+.commandcode/taste/
