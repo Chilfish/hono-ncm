@@ -9,6 +9,7 @@ import { errorHandler } from './middleware/error'
 import { requestContext, requestIdOf } from './middleware/request-context'
 import { llmsTxt } from './openapi/llms'
 import { playlistRoutes } from './routes/playlist'
+import { songRoutes } from './routes/song'
 import { userRoutes } from './routes/user'
 
 /**
@@ -31,6 +32,7 @@ app.get('/api', c => c.json({ message: 'hello world' }))
 
 app.route('/user', userRoutes)
 app.route('/playlist', playlistRoutes)
+app.route('/song', songRoutes)
 
 /** OpenAPI 文档：`/openapi.json` 供工具消费，`/doc` 是可交互的 Swagger UI。 */
 app.doc('/openapi.json', {

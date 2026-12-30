@@ -21,9 +21,14 @@ describe('gET /openapi.json', () => {
     }
 
     expect(Object.keys(doc.paths).sort()).toEqual([
+      '/playlist/detail',
       '/playlist/track/all',
+      '/song/detail',
+      '/song/lyric',
       '/user/anon-token',
+      '/user/playlist',
       '/user/record',
+      '/user/record/trends',
     ])
     expect(Object.keys(doc.paths['/user/record'])).toEqual(['get'])
   })
@@ -101,9 +106,14 @@ describe('gET /llms.txt', () => {
 
     const registered = [
       '/api',
+      '/playlist/detail',
       '/playlist/track/all',
+      '/song/detail',
+      '/song/lyric',
       '/user/anon-token',
+      '/user/playlist',
       '/user/record',
+      '/user/record/trends',
     ]
 
     expect(localLinks.length).toBeGreaterThan(0)

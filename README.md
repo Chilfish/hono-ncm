@@ -10,7 +10,7 @@
 - **纯 JS 加密** — weapi / eapi / linuxapi 与 RSA 公钥加密基于 `@noble/ciphers`、`@noble/hashes` 和 BigInt 实现，不依赖 OpenSSL 或 Node 的 cipher。
 - **Hono 路由** — 路由文件即应用片段，通过 `app.route()` 挂载；handler 直接写在路由定义后，保留路径与查询参数的类型推导。
 - **查询参数校验** — `@hono/zod-validator` 统一返回 `{ code: 400, message }`，错误信息带字段名。
-- **统一错误结构** — 上游业务码与 HTTP 状态分开保留，见 [docs/reference/api.md](./docs/reference/api.md)。
+- **统一错误结构** — 上游业务码与 HTTP 状态分开保留；错误响应带 `requestId`，与 `X-Request-Id` 和服务端结构化日志一致，见 [docs/reference/api.md](./docs/reference/api.md)。
 - **响应缓存** — GET 响应按「方法 + 完整 URL」缓存在内存中，含 `Set-Cookie` 的响应不缓存。
 
 ## Requirements
@@ -97,8 +97,13 @@ docs/                 项目文档，索引见 docs/README.md
 | `GET` | `/` | 重定向到 `/api` |
 | `GET` | `/api` | 健康检查 |
 | `GET` | `/user/anon-token` | 注册匿名账号并下发 Cookie |
-| `GET` | `/user/record?uid=&type=` | 播放记录，`type=1` 为最近一周 |
-| `GET` | `/playlist/track/all?id=&limit=&offset=&s=` | 歌单内全部歌曲 |
+| `GET` | `/user/record?uid=&type=` | 播放记录，`type=1` 为最近一周，附带 `summary` 统计 |
+| `GET` | `/user/record/trends?uid=` | 最近一周与全部时间的统计对比 |
+| `GET` | `/user/playlist?uid=&limit=&offset=` | 用户创建与收藏的歌单 |
+| `GET` | `/playlist/detail?id=` | 歌单基本信息 |
+| `GET` | `/playlist/track/all?id=&limit=&offset=&s=` | 歌单内全部歌曲，附带歌单基本信息 |
+| `GET` | `/song/detail?ids=` | 批量获取歌曲详情 |
+| `GET` | `/song/lyric?id=` | 获取歌词 |
 | `GET` | `/openapi.json` | OpenAPI 3.1 规范 |
 | `GET` | `/doc` | Swagger UI 交互文档 |
 | `GET` | `/llms.txt` | 面向 Agent 的入口，按 [llmstxt.org](https://llmstxt.org/) 规范手写 |

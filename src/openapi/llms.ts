@@ -16,6 +16,7 @@ Base URL: /
 - 所有接口都是 \`GET\`，成功返回 \`{ "status": number, "data": {...} }\`，\`data\` 内是上游字段。
 - 失败返回 \`{ "code": number, "message": string, "requestId"?: string }\`。\`code\` 优先取上游业务码，参数校验失败固定为 400，上游请求失败为 502。\`requestId\` 同时出现在响应头 \`X-Request-Id\`，可用于对照服务端日志排查。
 - 分页参数是 \`limit\` 与 \`offset\`；\`limit\` 缺省时返回全部。
+- 歌曲与歌单的封面地址已统一为 https，并附带 \`small\` / \`medium\` / \`large\` 三种尺寸字段（如 \`al.picUrlMedium\`、\`coverImgUrlLarge\`）。
 - 所有 \`GET\` 响应按「方法 + 完整 URL」缓存 12 小时（\`CACHE_TTL\` 控制），响应头 \`X-Cache\` 标记 \`HIT\` 或 \`MISS\`。含 \`Set-Cookie\` 的响应不缓存。
 - 需要登录态的数据要先拿 Cookie：调 \`/user/anon-token\`，保留响应里的 \`Set-Cookie\`，后续请求带上。
 - 服务端配置了 \`NCM_COOKIE\` 时，环境变量优先于请求头里的 Cookie。
@@ -27,8 +28,13 @@ Base URL: /
 
 ## 接口
 
-- [播放记录](/user/record?uid=32953014): \`GET /user/record?uid=&type=\`，\`type=1\` 为最近一周
-- [歌单全部歌曲](/playlist/track/all?id=24381616&limit=2): \`GET /playlist/track/all?id=&limit=&offset=&s=\`
+- [播放记录](/user/record?uid=32953014): \`GET /user/record?uid=&type=\`，\`type=1\` 为最近一周，附带 \`summary\` 聚合统计（总播放次数、估算时长、热门歌手与专辑）
+- [播放趋势](/user/record/trends?uid=32953014): \`GET /user/record/trends?uid=\`，同时返回最近一周与全部时间的统计，便于对比
+- [用户歌单](/user/playlist?uid=32953014): \`GET /user/playlist?uid=&limit=&offset=\`，返回用户创建与收藏的歌单
+- [歌单信息](/playlist/detail?id=2648568306): \`GET /playlist/detail?id=\`，返回封面、简介、播放量、标签等元信息
+- [歌单全部歌曲](/playlist/track/all?id=24381616&limit=2): \`GET /playlist/track/all?id=&limit=&offset=&s=\`，响应附带歌单元信息 \`playlist\`
+- [歌曲详情](/song/detail?ids=186016): \`GET /song/detail?ids=\`，逗号分隔的歌曲 id，最多 500 个
+- [歌词](/song/lyric?id=186016): \`GET /song/lyric?id=\`，返回原文、翻译与罗马音歌词
 - [访问者令牌](/user/anon-token): \`GET /user/anon-token\`，注册匿名账号并下发 Cookie
 - [健康检查](/api): \`GET /api\`，返回 \`{ "message": "hello world" }\`
 

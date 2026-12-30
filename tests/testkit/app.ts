@@ -2,6 +2,7 @@ import type { AppEnv } from '../../src/types'
 import { Hono } from 'hono'
 import { errorHandler } from '../../src/middleware/error'
 import { playlistRoutes } from '../../src/routes/playlist'
+import { songRoutes } from '../../src/routes/song'
 import { userRoutes } from '../../src/routes/user'
 
 export function createRouteApp(): Hono<AppEnv> {
@@ -9,6 +10,7 @@ export function createRouteApp(): Hono<AppEnv> {
   app.onError(errorHandler)
   app.route('/user', userRoutes)
   app.route('/playlist', playlistRoutes)
+  app.route('/song', songRoutes)
   return app
 }
 

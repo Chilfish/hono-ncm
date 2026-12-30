@@ -42,6 +42,7 @@
 | 文档 | 内容 |
 |---|---|
 | [postmortem/README.md](./postmortem/README.md) | Postmortem 索引与常见坑清单 |
+| [postmortem/2026-12-31-playlist-500-no-logs.md](./postmortem/2026-12-31-playlist-500-no-logs.md) | 歌单接口 500 与日志缺失复盘 |
 | [postmortem/TEMPLATE.md](./postmortem/TEMPLATE.md) | 新 postmortem 模板 |
 
 ## Development log
