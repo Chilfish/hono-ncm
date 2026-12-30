@@ -4,8 +4,12 @@ import { z } from '@hono/zod-openapi'
 
 export const ErrorResponseSchema = z
   .object({
-    code: z.number().int().openapi({ example: 400, description: '业务码或 HTTP 状态' }),
+    code: z.number().int().openapi({ example: 400, description: '上游业务码或 HTTP 状态' }),
     message: z.string().openapi({ example: '参数校验失败：uid 不能为空' }),
+    requestId: z.string().optional().openapi({
+      example: 'a7227eb29c8e2823',
+      description: '请求 id，与响应头 `X-Request-Id` 及服务端日志一致，便于排查',
+    }),
   })
   .openapi('ErrorResponse')
 

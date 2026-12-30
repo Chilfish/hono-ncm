@@ -106,6 +106,40 @@ describe('gET /playlist/track/all', () => {
     })
   })
 
+  it('fails with 404 when the playlist is missing with a success business code', async () => {
+    stubFetch([
+      {
+        body: { code: 200, message: '歌单不存在' },
+      },
+    ])
+    const app = createRouteApp()
+
+    const res = await app.request('/playlist/track/all?id=0')
+
+    expect(res.status).toBe(404)
+    expect(await res.json()).toEqual({
+      code: 404,
+      message: expect.stringContaining('歌单不存在'),
+    })
+  })
+
+  it('fails with 502 when the playlist detail has no trackIds', async () => {
+    stubFetch([
+      {
+        body: { code: 200, playlist: {} },
+      },
+    ])
+    const app = createRouteApp()
+
+    const res = await app.request('/playlist/track/all?id=24381616')
+
+    expect(res.status).toBe(502)
+    expect(await res.json()).toEqual({
+      code: 502,
+      message: expect.stringContaining('trackIds'),
+    })
+  })
+
   it('fails when the song lookup returns no songs', async () => {
     stubFetch([
       { body: detailBody },
@@ -118,5 +152,9 @@ describe('gET /playlist/track/all', () => {
     const res = await app.request('/playlist/track/all?id=24381616')
 
     expect(res.status).toBe(404)
+    expect(await res.json()).toEqual({
+      code: 404,
+      message: expect.stringContaining('歌曲不存在'),
+    })
   })
 })

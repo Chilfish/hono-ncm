@@ -13,12 +13,18 @@
 失败：
 
 ```json
-{ "code": 400, "message": "参数校验失败：uid 不能为空" }
+{
+  "code": 400,
+  "message": "参数校验失败：uid 不能为空",
+  "requestId": "a7227eb29c8e2823"
+}
 ```
 
-- `code` 优先取上游业务码，缺失时等于 HTTP 状态。
+- `code` 优先取上游业务码；没有业务码或是成功码 `200` 时等于 HTTP 状态。
 - 参数校验失败固定返回 400，`message` 里的字段名指向出错的参数。
-- 上游请求失败返回 502。
+- 上游请求失败返回 502；上游返回了业务错误但没有合法的 HTTP 错误状态时，按 404 或 502 回退。
+- `requestId` 与响应头 `X-Request-Id` 一致，优先取 Cloudflare 的 `cf-ray`，没有时随机生成。报障时带上它，可以在 Workers Logs 里按 `requestId` 直接检索到对应请求与错误日志。
+- 所有响应都带 `X-Request-Id` 响应头。
 
 ## `GET /`
 
@@ -98,7 +104,7 @@ if (!data || !Array.isArray(data.weekData))
 { "status": 200, "data": { "code": 200, "songs": [] } }
 ```
 
-歌单不存在时返回 404，歌曲查询失败时返回上游给出的状态。
+歌单不存在时返回 404，歌曲查询失败时返回上游给出的 4xx / 5xx 状态；上游业务失败但状态不是合法 HTTP 错误状态时按 404 回退，歌单详情缺少 `trackIds` 时返回 502。
 
 ## 文档端点
 
@@ -109,6 +115,12 @@ if (!data || !Array.isArray(data.weekData))
 | `/llms.txt` | `text/markdown` | 面向 Agent 的入口，按 [llmstxt.org](https://llmstxt.org/) 规范手写 |
 
 `/openapi.json` 每次请求都从路由注册表现算，返回内容由代码决定，不会漂移。`/llms.txt` 是代码里的静态字符串，改动后需要重新部署才生效。
+
+## 可观测性
+
+运行在 Cloudflare Workers 上，`wrangler.jsonc` 开启了 Workers Logs。每个请求输出一行 JSON 访问日志（`event: "request.completed"`），未捕获的错误额外输出一行 JSON 错误日志（`event: "request.error"`，包含 `requestId`、路径、状态码、错误信息与堆栈）。日志不记录 Cookie 等登录态。
+
+在 Cloudflare Dashboard 的 Workers Logs 或 `wrangler tail` 里按 `requestId`、`path`、`message` 搜索即可定位问题。
 
 ## 缓存
 

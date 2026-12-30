@@ -3,10 +3,10 @@ import type { AppEnv } from './types'
 import { swaggerUI } from '@hono/swagger-ui'
 import { OpenAPIHono } from '@hono/zod-openapi'
 import { cors } from 'hono/cors'
-import { logger } from 'hono/logger'
 import { readConfig } from './config'
 import { cache } from './middleware/cache'
 import { errorHandler } from './middleware/error'
+import { requestContext, requestIdOf } from './middleware/request-context'
 import { llmsTxt } from './openapi/llms'
 import { playlistRoutes } from './routes/playlist'
 import { userRoutes } from './routes/user'
@@ -18,7 +18,7 @@ import { userRoutes } from './routes/user'
  */
 export const app = new OpenAPIHono<AppEnv>()
 
-app.use('*', logger())
+app.use('*', requestContext())
 app.use('*', cors())
 app.use('*', cache({
   resolveTtl: env => readConfig(env as ConfigSource).cacheTtl,
@@ -53,7 +53,16 @@ app.get('/llms.txt', (c) => {
   return c.body(llmsTxt)
 })
 
-app.notFound(c => c.json({ code: 404, message: `接口不存在：${c.req.path}` }, 404))
+app.notFound((c) => {
+  const requestId = requestIdOf(c)
+  return c.json({
+    code: 404,
+    message: `接口不存在：${c.req.path}`,
+    ...(requestId
+      ? { requestId }
+      : {}),
+  }, 404)
+})
 
 export type AppType = typeof app
 

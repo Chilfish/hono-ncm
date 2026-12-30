@@ -1,6 +1,7 @@
 import type { Context, ErrorHandler } from 'hono'
 import type { ContentfulStatusCode } from 'hono/utils/http-status'
 import { NcmError } from '../lib/errors'
+import { requestIdOf } from './request-context'
 
 /**
  * 统一错误响应。
@@ -25,7 +26,32 @@ export const errorHandler: ErrorHandler = (error, c: Context) => {
   const status = error instanceof NcmError
     ? error.status
     : 500
-  return c.json(body, (status >= 400 && status < 600
-    ? status
-    : 500) as ContentfulStatusCode)
+  const requestId = requestIdOf(c)
+
+  // 结构化输出，Workers Logs 里可以直接按 requestId / path / message 检索到原因。
+  // 只记录排查所需字段，不输出 Cookie 等登录态。
+  console.error(JSON.stringify({
+    event: 'request.error',
+    requestId,
+    method: c.req.method,
+    path: c.req.path,
+    status,
+    code: body.code,
+    message: body.message,
+    errorName: error instanceof Error
+      ? error.name
+      : typeof error,
+    stack: error instanceof Error
+      ? error.stack
+      : undefined,
+  }))
+
+  return c.json(
+    requestId
+      ? { ...body, requestId }
+      : body,
+    (status >= 400 && status < 600
+      ? status
+      : 500) as ContentfulStatusCode,
+  )
 }

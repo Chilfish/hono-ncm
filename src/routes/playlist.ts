@@ -3,7 +3,7 @@ import type { AppEnv } from '../types'
 import { createRoute, OpenAPIHono } from '@hono/zod-openapi'
 import { readConfig } from '../config'
 import { readCookie } from '../lib/cookie'
-import { errorFromResponse } from '../lib/errors'
+import { errorFromResponse, isHttpErrorStatus } from '../lib/errors'
 import { createRequest } from '../lib/request'
 import { validationHook } from '../middleware/validate'
 import { errorResponse } from '../schemas/common'
@@ -62,13 +62,23 @@ export const playlistRoutes = new OpenAPIHono<AppEnv>({ defaultHook: validationH
     )
 
     if (!detail.data.playlist) {
+      const code = detail.data.code
       throw errorFromResponse(
         `[playlist/track/all] 获取歌单失败：${detail.data.message ?? '歌单不存在'}`,
-        detail.data.code || 404,
+        isHttpErrorStatus(code)
+          ? code
+          : 404,
+        code,
       )
     }
 
     const trackIds = detail.data.playlist.trackIds
+    if (!Array.isArray(trackIds)) {
+      throw errorFromResponse(
+        '[playlist/track/all] 上游歌单详情缺少 trackIds',
+        502,
+      )
+    }
     const end = limit
       ? offset + limit
       : undefined
@@ -89,9 +99,13 @@ export const playlistRoutes = new OpenAPIHono<AppEnv>({ defaultHook: validationH
     )
 
     if (!songs.data.songs) {
+      const code = songs.data.code
       throw errorFromResponse(
-        `[playlist/track/all] 获取歌曲失败：${detail.data.message ?? '歌曲不存在'}`,
-        songs.data.code || 404,
+        `[playlist/track/all] 获取歌曲失败：${songs.data.message ?? '歌曲不存在'}`,
+        isHttpErrorStatus(code)
+          ? code
+          : 404,
+        code,
       )
     }
 

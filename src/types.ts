@@ -11,4 +11,8 @@ export interface Env {
 /** 应用级上下文类型：中间件与 handler 通过 `c.env` 读取配置。 */
 export interface AppEnv {
   Bindings: Env
+  Variables: {
+    /** 请求 id，由 `requestContext` 中间件写入。 */
+    requestId: string
+  }
 }
