@@ -2,7 +2,7 @@
   "name": "hono-ncm",
   "type": "module",
   "version": "0.0.0",
-  "packageManager": "bun@1.4.5",
+  "packageManager": "bun@1.5.0",
   "description": "网易云音乐 API 的 Hono 实现，只实现用到的接口，部署到 Cloudflare Workers 或 Node。",
   "author": "Chilfish",
   "license": "MIT",
@@ -40,25 +40,25 @@
     "prepare": "lefthook install"
   },
   "dependencies": {
-    "@hono/node-server": "^2.1.11",
+    "@hono/node-server": "^2.2.0",
     "@hono/swagger-ui": "0.6.3",
     "@hono/zod-openapi": "1.6.4",
-    "@hono/zod-validator": "^0.9.1",
-    "@noble/ciphers": "^2.4.0",
-    "@noble/hashes": "^2.5.0",
-    "hono": "^5.0.0",
+    "@hono/zod-validator": "^0.9.3",
+    "@noble/ciphers": "^2.5.0",
+    "@noble/hashes": "^2.5.1",
+    "hono": "^5.0.7",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@antfu/eslint-config": "^10.0.0",
-    "@cloudflare/workers-types": "^5.20261207.1",
-    "@types/node": "^26.6.11",
+    "@antfu/eslint-config": "^11.0.0",
+    "@cloudflare/workers-types": "^5.20261227.1",
+    "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
-    "eslint": "^10.16.0",
+    "eslint": "^10.17.0",
     "eslint-plugin-format": "^2.0.1",
-    "lefthook": "^2.3.2",
+    "lefthook": "^2.3.3",
     "typescript": "6.0.3",
     "vitest": "^5.1.2",
-    "wrangler": "^4.171.1"
+    "wrangler": "^4.177.0"
   }
 }
