@@ -46,6 +46,37 @@ describe('cache middleware', () => {
     expect(hits()).toBe(2)
   })
 
+  it('bypasses and refreshes the cache with Cache-Control: no-cache', async () => {
+    const { app, hits } = createApp()
+
+    await app.request('/data')
+    const refreshed = await app.request('/data', {
+      headers: { 'Cache-Control': 'no-cache' },
+    })
+    const next = await app.request('/data')
+
+    expect(await refreshed.json()).toEqual({ hits: 2 })
+    expect(refreshed.headers.get('X-Cache')).toBe('REFRESH')
+    expect(await next.json()).toEqual({ hits: 2 })
+    expect(next.headers.get('X-Cache')).toBe('HIT')
+    expect(hits()).toBe(2)
+  })
+
+  it('does not read or write the cache with Cache-Control: no-store', async () => {
+    const { app, hits } = createApp()
+
+    await app.request('/data')
+    const bypassed = await app.request('/data', {
+      headers: { 'Cache-Control': 'no-store' },
+    })
+    const next = await app.request('/data')
+
+    expect(await bypassed.json()).toEqual({ hits: 2 })
+    expect(await next.json()).toEqual({ hits: 1 })
+    expect(next.headers.get('X-Cache')).toBe('HIT')
+    expect(hits()).toBe(2)
+  })
+
   it('bypasses the cache when ttl is 0', async () => {
     let hits = 0
     const app = new Hono()

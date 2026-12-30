@@ -17,7 +17,7 @@ Base URL: /
 - 失败返回 \`{ "code": number, "message": string, "requestId"?: string }\`。\`code\` 优先取上游业务码，参数校验失败固定为 400，上游请求失败为 502。\`requestId\` 同时出现在响应头 \`X-Request-Id\`，可用于对照服务端日志排查。
 - 分页参数是 \`limit\` 与 \`offset\`；\`limit\` 缺省时返回全部。
 - 歌曲与歌单的封面地址已统一为 https，并附带 \`small\` / \`medium\` / \`large\` 三种尺寸字段（如 \`al.picUrlMedium\`、\`coverImgUrlLarge\`）。
-- 所有 \`GET\` 响应按「方法 + 完整 URL」缓存 12 小时（\`CACHE_TTL\` 控制），响应头 \`X-Cache\` 标记 \`HIT\` 或 \`MISS\`。含 \`Set-Cookie\` 的响应不缓存。
+- 所有 \`GET\` 响应按「方法 + 完整 URL」缓存 12 小时（\`CACHE_TTL\` 控制），响应头 \`X-Cache\` 标记 \`HIT\` / \`MISS\` / \`REFRESH\`。请求头带 \`Cache-Control: no-cache\` 可强制回源并刷新当前 isolate 缓存。含 \`Set-Cookie\` 的响应不缓存。
 - 需要登录态的数据要先拿 Cookie：调 \`/user/anon-token\`，保留响应里的 \`Set-Cookie\`，后续请求带上。
 - 服务端配置了 \`NCM_COOKIE\` 时，环境变量优先于请求头里的 Cookie。
 

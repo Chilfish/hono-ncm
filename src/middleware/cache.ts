@@ -32,19 +32,26 @@ export function cache(options: CacheOptions = {}): MiddlewareHandler {
     if (ttl <= 0 || c.req.method !== 'GET')
       return next()
 
+    const cacheControl = c.req.header('cache-control') ?? ''
+    // no-cache：跳过读取，回源后覆盖当前 isolate 的缓存；no-store：既不读也不写。
+    const refresh = /\bno-cache\b/i.test(cacheControl) || c.req.header('x-cache-refresh') === '1'
+    const noStore = /\bno-store\b/i.test(cacheControl)
+
     const key = `${c.req.method} ${c.req.url}`
-    const hit = store.get(key)
-    if (hit && hit.expiresAt > Date.now()) {
-      return new Response(hit.body, {
-        status: hit.status,
-        headers: { 'Content-Type': hit.contentType, 'X-Cache': 'HIT' },
-      })
+    if (!refresh && !noStore) {
+      const hit = store.get(key)
+      if (hit && hit.expiresAt > Date.now()) {
+        return new Response(hit.body, {
+          status: hit.status,
+          headers: { 'Content-Type': hit.contentType, 'X-Cache': 'HIT' },
+        })
+      }
     }
 
     await next()
 
     // 写 Cookie 的响应不缓存，否则会把别人的登录态复制给下一个请求。
-    if (c.res.status !== 200 || c.res.headers.has('Set-Cookie'))
+    if (noStore || c.res.status !== 200 || c.res.headers.has('Set-Cookie'))
       return
 
     const body = await c.res.clone().text()
@@ -62,7 +69,9 @@ export function cache(options: CacheOptions = {}): MiddlewareHandler {
       status: c.res.status,
       headers: {
         ...Object.fromEntries(c.res.headers),
-        'X-Cache': 'MISS',
+        'X-Cache': refresh
+          ? 'REFRESH'
+          : 'MISS',
       },
     })
   }

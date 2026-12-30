@@ -265,7 +265,13 @@ if (!data || !Array.isArray(data.weekData))
 
 ## 缓存
 
-所有 `GET` 响应按「方法 + 完整 URL」缓存，默认 12 小时，由 `CACHE_TTL` 控制。响应头 `X-Cache` 标记 `HIT` 或 `MISS`。
+所有 `GET` 响应按「方法 + 完整 URL」缓存在进程内存中，默认 12 小时，由 `CACHE_TTL` 控制。响应头 `X-Cache` 标记 `HIT`、`MISS` 或 `REFRESH`。
+
+缓存只在单个 Workers isolate 内生效，不同 isolate 与不同节点之间不共享，因此没有跨节点的全局刷新接口：
+
+- 需要让某次请求强制回源并覆盖当前 isolate 的缓存：请求头加 `Cache-Control: no-cache`（或 `X-Cache-Refresh: 1`），响应头会是 `X-Cache: REFRESH`。
+- 不需要读写缓存：请求头加 `Cache-Control: no-store`。
+- 想清掉所有 isolate 的旧缓存：重新部署（新版本会起新 isolate），或等待 `CACHE_TTL` 过期。
 
 含 `Set-Cookie` 的响应（如 `/user/anon-token`）不缓存。
 

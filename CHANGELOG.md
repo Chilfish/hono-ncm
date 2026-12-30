@@ -35,7 +35,7 @@
 - `/playlist/track/all` 响应附带 `playlist` 元信息；`/user/record` 响应附带 `summary` 统计（总播放次数、估算收听时长、热门歌手与专辑前 5）。
 - 歌曲与歌单封面统一为 https，并补齐 `small` / `medium` / `large` 多尺寸地址。
 - 请求上下文中间件：优先复用 `cf-ray` 作为请求 id，其他运行时生成 UUID。
-- GET 响应内存缓存，含 `Set-Cookie` 的响应不缓存，`X-Cache` 标记命中。
+- GET 响应内存缓存，含 `Set-Cookie` 的响应不缓存，`X-Cache` 标记 `HIT` / `MISS` / `REFRESH`；请求头 `Cache-Control: no-cache` 可强制回源并刷新当前 isolate 缓存。
 - 门禁脚本：`check:platform`（拦截 Node 运行时导入）、`check:docs`（链接与索引）、`build`（wrangler dry-run）。
 - 文档体系：`docs/` 索引、指南、工程规范、接口参考、postmortem 与开发日志。
 - 社区文件：`CONTRIBUTING.md`、`SECURITY.md`、`CODE_OF_CONDUCT.md`、issue 与 PR 模板。
